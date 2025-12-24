@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malla Interactiva TM (UCM) - C/M</title>
+  <style>
+    :root{
+      --bg: #fbf8ff;
+      --card: #ffffff;
+      --lila: #b79cff;
+      --lila-2: #e8ddff;
+      --rosa: #ffb6d9;
+      --rosa-2: #ffe1f0;
+      --texto: #2b2b33;
+      --muted: #6d6d7a;
+
+      --ok: #e7fff0;
+      --ok-border: #77d7a1;
+
+      --locked: #efeff4;
+      --locked-border: #d6d6de;
+
+      --shadow: 0 10px 22px rgba(25, 10, 60, 0.08);
+      --radius: 16px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--texto);
+      background: radial-gradient(1100px 500px at 20% 0%, var(--rosa-2), transparent 60%),
+                  radial-gradient(1100px 500px at 80% 0%, var(--lila-2), transparent 60%),
+                  var(--bg);
+    }
+
+    header{
+      padding: 22px 16px 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .title{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1{
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .2px;
+    }
+    .sub{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      max-width: 70ch;
+    }
+
+    .panel{
+      margin-top: 14px;
+      background: rgba(255,255,255,.7);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(140,120,210,.18);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .controls{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(140,120,210,.25);
+      background: linear-gradient(90deg, rgba(183,156,255,.20), rgba(255,182,217,.18));
+      font-size: 12px;
+      color: #3a2d52;
+      user-select:none;
+    }
+    .dot{
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--lila);
+      box-shadow: 0 0 0 4px rgba(183,156,255,.25);
+    }
+
+    select, button{
+      font: inherit;
+    }
+
+    select{
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(140,120,210,.28);
+      background: #fff;
+      outline: none;
+    }
+
+    button{
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(140,120,210,.28);
+      background: white;
+      cursor:pointer;
+      transition: transform .05s ease, box-shadow .2s ease;
+      box-shadow: 0 6px 14px rgba(25, 10, 60, 0.06);
+    }
+    button:hover{ box-shadow: 0 10px 18px rgba(25, 10, 60, 0.10); }
+    button:active{ transform: translateY(1px); }
+
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    main{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px 28px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 920px){
+      .grid{ grid-template-columns: repeat(5, minmax(210px, 1fr)); }
+    }
+
+    .col{
+      background: rgba(255,255,255,.65);
+      border: 1px solid rgba(140,120,210,.16);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      min-height: 240px;
+    }
+
+    .col h2{
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: .3px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .semTag{
+      font-size: 11px;
+      color: #3a2d52;
+      background: linear-gradient(90deg, rgba(183,156,255,.22), rgba(255,182,217,.18));
+      border: 1px solid rgba(140,120,210,.18);
+      border-radius: 999px;
+      padding: 4px 8px;
+      user-select:none;
+    }
+
+    .course{
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid rgba(140,120,210,.18);
+      border-radius: 14px;
+      padding: 10px 10px;
+      cursor:pointer;
+      position: relative;
+      transition: transform .06s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+      user-select:none;
+    }
+    .course:hover{
+      border-color: rgba(183,156,255,.55);
+      box-shadow: 0 10px 16px rgba(25, 10, 60, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .course .name{
+      font-size: 13px;
+      line-height: 1.2;
+      margin: 0;
+      padding-right: 28px;
+    }
+    .course .meta{
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      display:flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill{
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(140,120,210,.18);
+      background: rgba(183,156,255,.12);
+      color: #3a2d52;
+    }
+
+    .course.approved{
+      background: var(--ok);
+      border-color: rgba(119, 215, 161, .9);
+    }
+    .course.approved .pill{
+      background: rgba(119, 215, 161, .16);
+      border-color: rgba(119, 215, 161, .55);
+    }
+
+    .course.locked{
+      background: var(--locked);
+      border-color: var(--locked-border);
+      cursor: not-allowed;
+      opacity: .9;
+    }
+    .course.locked:hover{
+      transform:none;
+      box-shadow:none;
+      border-color: var(--locked-border);
+    }
+
+    .check{
+      position:absolute;
+      right: 10px;
+      top: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(140,120,210,.25);
+      display:grid;
+      place-items:center;
+      font-size: 13px;
+      color: rgba(58,45,82,.85);
+      background: rgba(255,255,255,.7);
+    }
+
+    .course.approved .check{
+      border-color: rgba(119, 215, 161, .9);
+      background: rgba(255,255,255,.85);
+      color: #1c6b3e;
+    }
+
+    .course.locked .check{
+      background: rgba(255,255,255,.55);
+      color: rgba(58,45,82,.65);
+    }
+
+    /* Tooltip */
+    .tooltip{
+      position: fixed;
+      pointer-events:none;
+      z-index: 9999;
+      max-width: 320px;
+      background: rgba(40, 28, 64, .92);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.25;
+      box-shadow: 0 14px 28px rgba(0,0,0,.18);
+      transform: translate(12px, 12px);
+      display:none;
+    }
+    .tooltip b{ color: #ffd3ea; }
+
+    footer{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 24px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .legend{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .legend span{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(140,120,210,.18);
+      background: rgba(255,255,255,.6);
+    }
+    .sw{
+      width: 14px;
+      height: 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,.12);
+    }
+    .sw.ok{ background: var(--ok); border-color: rgba(119,215,161,.8); }
+    .sw.lock{ background: var(--locked); border-color: var(--locked-border); }
+    .sw.free{ background: #fff; border-color: rgba(140,120,210,.22); }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="title">
+      <div>
+        <h1>Malla Curricular Interactiva — Tecnología Médica (UCM) C/M</h1>
+        <p class="sub">
+          Toca un ramo para marcarlo como <b>aprobado</b>. Los ramos con requisitos quedan <b>bloqueados</b> hasta cumplirlos.
+          Tu progreso se guarda automáticamente en este dispositivo (localStorage).
+        </p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <span class="badge"><span class="dot"></span> Progreso guardado automáticamente</span>
+
+        <label class="hint">
+          Mención (desde 3° año):
+          <select id="mentionSelect">
+            <option value="none">Aún no selecciono mención</option>
+            <option value="img">Imagenología y Física Médica</option>
+            <option value="oft">Oftalmología y Optometría</option>
+          </select>
+        </label>
+
+        <button id="resetBtn" title="Borra el progreso guardado y reinicia">Reiniciar progreso</button>
+      </div>
+
+      <div class="hint" id="progressText">—</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer>
+    <div class="legend">
+      <span><i class="sw free"></i> Disponible</span>
+      <span><i class="sw ok"></i> Aprobado</span>
+      <span><i class="sw lock"></i> Bloqueado (tiene requisitos)</span>
+    </div>
+    <p style="margin-top:10px;">
+      Tip: si un ramo está bloqueado, pasa el dedo/mouse encima para ver el <b>tooltip</b> con lo que falta.
+    </p>
+  </footer>
+
+  <div class="tooltip" id="tooltip"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "ucm_tm_malla_v1";
+
+  // --------- Datos (IDs simples y estables) ----------
+  // Nota: añadí 2 ramos “faltantes” para que no queden requisitos imposibles:
+  // - Anatomía imagenológica (mención Imagenología)
+  // - Exámenes y técnicas de apoyo en oftalmología (mención Oftalmología)
+  const COMMON = [
+    // I
+    { id:"intro_tm", name:"Introducción a la tecnología médica", sem:1, prereqs:[] , tags:["Ciclo común"]},
+    { id:"bio_cel", name:"Biología celular", sem:1, prereqs:[] , tags:["Ciclo común"]},
+    { id:"qg_tm", name:"Química general en tecnología médica", sem:1, prereqs:[] , tags:["Ciclo común"]},
+    { id:"mate_tm", name:"Matemática en tecnología médica", sem:1, prereqs:[] , tags:["Ciclo común"]},
+    { id:"anato_gen", name:"Anatomía general para tecnología médica", sem:1, prereqs:[] , tags:["Ciclo común"]},
+
+    // II
+    { id:"bioest", name:"Bioestadística en tecnología médica", sem:2, prereqs:["mate_tm"], tags:["Ciclo común"]},
+    { id:"histo_embrio", name:"Histología y embriología", sem:2, prereqs:["bio_cel","anato_gen"], tags:["Ciclo común"]},
+    { id:"qo_tm", name:"Química orgánica en tecnología médica", sem:2, prereqs:["qg_tm"], tags:["Ciclo común"]},
+    { id:"fis_tm", name:"Física en tecnología médica", sem:2, prereqs:["mate_tm"], tags:["Ciclo común"]},
+    { id:"ing1", name:"Inglés I", sem:2, prereqs:[], tags:["Ciclo común"]},
+
+    // III
+    { id:"bioetica", name:"Bioética", sem:3, prereqs:["intro_tm"], tags:["Ciclo común"]},
+    { id:"fisiol_tm", name:"Fisiología en tecnología médica", sem:3, prereqs:["histo_embrio"], tags:["Ciclo común"]},
+    { id:"bioq_tm", name:"Bioquímica en tecnología médica", sem:3, prereqs:["qo_tm"], tags:["Ciclo común"]},
+    { id:"infecto_tm", name:"Infectología en tecnología médica", sem:3, prereqs:["bio_cel"], tags:["Ciclo común"]},
+    { id:"com_oral", name:"Comunicación oral y escrita", sem:3, prereqs:[], tags:["Ciclo común"]},
+    { id:"ing2", name:"Inglés II", sem:3, prereqs:["ing1"], tags:["Ciclo común"]},
+
+    // IV
+    { id:"psico_salud", name:"Psicología en salud", sem:4, prereqs:["bioetica"], tags:["Ciclo común"]},
+    { id:"fisiop_tm", name:"Fisiopatología en tecnología médica", sem:4, prereqs:["fisiol_tm"], tags:["Ciclo común"]},
+    { id:"farmaco", name:"Farmacología", sem:4, prereqs:["bioq_tm"], tags:["Ciclo común"]},
+    { id:"proc_clin", name:"Procedimientos clínicos", sem:4, prereqs:["infecto_tm"], tags:["Ciclo común"]},
+    { id:"lsenias", name:"Lengua de señas", sem:4, prereqs:["com_oral"], tags:["Ciclo común"]},
+    { id:"sp_epid1", name:"Salud pública y epidemiología I", sem:4, prereqs:["bioest"], tags:["Ciclo común"]},
+    // Especial: “haber aprobado las actividades curriculares hasta el 4º semestre”
+    { id:"int_comp1", name:"Integración de competencias I", sem:4, prereqs:[{type:"uptoSem", value:4}], tags:["Ciclo común"]},
+  ];
+
+  const IMG = [
+    // V
+    { id:"sp_epid2_img", name:"Salud pública y epidemiología II", sem:5, prereqs:["sp_epid1"], tags:["Mención IMG"]},
+    { id:"radio1", name:"Radiología I", sem:5, prereqs:[{type:"mention"}], tags:["Mención IMG"]},
+    { id:"fis_ap1", name:"Física aplicada I", sem:5, prereqs:[{type:"mention"}], tags:["Mención IMG"]},
+    { id:"prot_radio", name:"Protección radiológica y dosimétrica", sem:5, prereqs:[{type:"mention"}], tags:["Mención IMG"]},
+    { id:"intro_fe", name:"Introducción a la Fe", sem:5, prereqs:[], tags:["Formación"]},
+
+    // VI
+    { id:"adm_salud", name:"Administración en salud", sem:6, prereqs:["sp_epid2_img"], tags:["Mención IMG"]},
+    { id:"radio2", name:"Radiología II", sem:6, prereqs:["radio1"], tags:["Mención IMG"]},
+    { id:"fis_ap2", name:"Física aplicada II", sem:6, prereqs:["fis_ap1"], tags:["Mención IMG"]},
+    { id:"ges_inf_img", name:"Gestión informática en imagenología", sem:6, prereqs:["radio1","prot_radio"], tags:["Mención IMG"]},
+    { id:"etica_cris", name:"Ética cristiana", sem:6, prereqs:[], tags:["Formación"]},
+
+    // VII
+    { id:"ges_calidad", name:"Gestión y calidad en salud", sem:7, prereqs:["adm_salud"], tags:["Mención IMG"]},
+    { id:"tc", name:"Tomografía computada", sem:7, prereqs:["radio2","ges_inf_img"], tags:["Mención IMG"]},
+    { id:"med_nuc", name:"Medicina nuclear", sem:7, prereqs:["fis_ap2","ges_inf_img"], tags:["Mención IMG"]},
+    { id:"radio_interv", name:"Radiología intervencionista", sem:7, prereqs:["radio2","ges_inf_img"], tags:["Mención IMG"]},
+    // Especial: “sexto semestre aprobado”
+    { id:"campo_clin_img", name:"Campo clínico", sem:7, prereqs:[{type:"uptoSem", value:6}], tags:["Clínico"]},
+    { id:"cert1_img", name:"Certificación I", sem:7, prereqs:[], tags:["Certificación"]},
+
+    // VIII
+    { id:"met_inv", name:"Metodología de la investigación", sem:8, prereqs:["ges_calidad"], tags:["Mención IMG"]},
+    // añadido para que no quede requisito imposible
+    { id:"anato_img", name:"Anatomía imagenológica", sem:8, prereqs:[{type:"mention"}], tags:["Mención IMG"]},
+    { id:"eco", name:"Ecotomografía", sem:8, prereqs:["anato_img"], tags:["Mención IMG"]},
+    { id:"radio_ter", name:"Radioterapia", sem:8, prereqs:["med_nuc","anato_img"], tags:["Mención IMG"]},
+    { id:"rm", name:"Resonancia magnética", sem:8, prereqs:["tc","anato_img"], tags:["Mención IMG"]},
+    { id:"int_comp2_img", name:"Integración de competencias II", sem:8, prereqs:[{type:"uptoSem", value:8}], tags:["Mención IMG"]},
+    { id:"cert2_img", name:"Certificación II", sem:8, prereqs:[], tags:["Certificación"]},
+
+    // IX
+    { id:"sem_tit", name:"Seminario de título", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"opt1", name:"Optativo I", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"opt2", name:"Optativo II", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"opt3", name:"Optativo III", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"cert3_img", name:"Certificación III", sem:9, prereqs:[], tags:["Certificación"]},
+
+    // X
+    { id:"prac_prof", name:"Práctica profesional", sem:10, prereqs:[{type:"uptoSem", value:9}], tags:["Final"]},
+  ];
+
+  const OFT = [
+    // V
+    { id:"sp_epid2_oft", name:"Salud pública y epidemiología II", sem:5, prereqs:["sp_epid1"], tags:["Mención OFT"]},
+    { id:"morfo_oc", name:"Morfofisiología del sistema ocular", sem:5, prereqs:[{type:"mention"}], tags:["Mención OFT"]},
+    { id:"fis_opt", name:"Física óptica", sem:5, prereqs:[{type:"mention"}], tags:["Mención OFT"]},
+    { id:"fund_oft", name:"Fundamentos de oftalmología", sem:5, prereqs:[{type:"mention"}], tags:["Mención OFT"]},
+    { id:"glau", name:"Glaucoma", sem:5, prereqs:[{type:"mention"}], tags:["Mención OFT"]},
+    { id:"intro_fe2", name:"Introducción a la Fe", sem:5, prereqs:[], tags:["Formación"]},
+
+    // VI
+    { id:"adm_salud2", name:"Administración en salud", sem:6, prereqs:["sp_epid2_oft"], tags:["Mención OFT"]},
+    { id:"fisiop_oc", name:"Fisiopatología del sistema ocular", sem:6, prereqs:["morfo_oc"], tags:["Mención OFT"]},
+    { id:"campo_vis", name:"Estudio del campo visual", sem:6, prereqs:["glau"], tags:["Mención OFT"]},
+    { id:"farm_oc", name:"Farmacología ocular", sem:6, prereqs:["fund_oft","glau"], tags:["Mención OFT"]},
+    { id:"estra", name:"Estrabismo", sem:6, prereqs:["morfo_oc"], tags:["Mención OFT"]},
+    { id:"etica_cris2", name:"Ética cristiana", sem:6, prereqs:[], tags:["Formación"]},
+    { id:"campo_clin1", name:"Campo clínico I", sem:6, prereqs:[{type:"uptoSem", value:5}], tags:["Clínico"]},
+
+    // VII
+    { id:"ges_calidad2", name:"Gestión y calidad en salud", sem:7, prereqs:["adm_salud2"], tags:["Mención OFT"]},
+    { id:"ret_img", name:"Retina e imagenología", sem:7, prereqs:["fisiop_oc","estra"], tags:["Mención OFT"]},
+    { id:"neurooft", name:"Neurooftalmología", sem:7, prereqs:["campo_vis"], tags:["Mención OFT"]},
+    { id:"opt1_oft", name:"Optometría I", sem:7, prereqs:["fis_opt"], tags:["Mención OFT"]},
+    { id:"orto_pleo", name:"Estudio ortóptico y pleóptico", sem:7, prereqs:["fisiop_oc","estra"], tags:["Mención OFT"]},
+    // añadido para que el VIII tenga prerrequisito real
+    { id:"ex_tec_apoyo", name:"Exámenes y técnicas de apoyo en oftalmología", sem:7, prereqs:["fund_oft"], tags:["Mención OFT"]},
+    { id:"cert1_oft", name:"Certificación I", sem:7, prereqs:[], tags:["Certificación"]},
+    { id:"campo_clin2", name:"Campo clínico II", sem:7, prereqs:[{type:"uptoSem", value:6}], tags:["Clínico"]},
+
+    // VIII
+    { id:"met_inv2", name:"Metodología de la investigación", sem:8, prereqs:["ges_calidad2"], tags:["Mención OFT"]},
+    { id:"ex_ref", name:"Exámenes y técnicas de apoyo refractivos", sem:8, prereqs:["ex_tec_apoyo"], tags:["Mención OFT"]},
+    { id:"opt2_oft", name:"Optometría II", sem:8, prereqs:["opt1_oft"], tags:["Mención OFT"]},
+    { id:"baja_vis", name:"Baja visión", sem:8, prereqs:["orto_pleo"], tags:["Mención OFT"]},
+    { id:"cert2_oft", name:"Certificación II", sem:8, prereqs:[], tags:["Certificación"]},
+    { id:"ap_oft", name:"Atención primaria oftalmológica", sem:8, prereqs:["opt1_oft","orto_pleo"], tags:["Mención OFT"]},
+    { id:"int_comp1_oft", name:"Integración de competencias I", sem:8, prereqs:[{type:"uptoSem", value:8}], tags:["Mención OFT"]},
+
+    // IX
+    { id:"sem_tit2", name:"Seminario de título", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"opt1_2", name:"Optativo I", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"opt2_2", name:"Optativo II", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"opt3_2", name:"Optativo III", sem:9, prereqs:[{type:"uptoSem", value:8}], tags:["Final"]},
+    { id:"cert3_oft", name:"Certificación III", sem:9, prereqs:[], tags:["Certificación"]},
+
+    // X
+    { id:"prac_prof2", name:"Práctica profesional", sem:10, prereqs:[{type:"uptoSem", value:9}], tags:["Final"]},
+  ];
+
+  // --------- Estado ----------
+  const mentionSelect = document.getElementById("mentionSelect");
+  const grid = document.getElementById("grid");
+  const tooltip = document.getElementById("tooltip");
+  const progressText = document.getElementById("progressText");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const defaultState = {
+    mention: "none",        // "none" | "img" | "oft"
+    approved: {}            // { [courseId]: true }
+  };
+
+  let state = loadState();
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return {
+        mention: parsed.mention ?? "none",
+        approved: parsed.approved ?? {}
+      };
+    }catch(e){
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function allCourses(){
+    if(state.mention === "img") return [...COMMON, ...IMG];
+    if(state.mention === "oft") return [...COMMON, ...OFT];
+    return [...COMMON]; // sin mención: solo ciclo común
+  }
+
+  function byIdMap(courses){
+    const m = new Map();
+    courses.forEach(c => m.set(c.id, c));
+    return m;
+  }
+
+  function isApproved(id){ return !!state.approved[id]; }
+
+  function semAllApproved(uptoSem, courses){
+    // “haber aprobado hasta X semestre”: exige que TODOS los ramos con sem <= X estén aprobados
+    return courses
+      .filter(c => c.sem <= uptoSem)
+      .every(c => isApproved(c.id));
+  }
+
+  function mentionOk(){
+    return state.mention === "img" || state.mention === "oft";
+  }
+
+  function missingPrereqs(course, courses, idMap){
+    const missing = [];
+
+    (course.prereqs || []).forEach(pr => {
+      if(typeof pr === "string"){
+        if(!isApproved(pr)){
+          const pc = idMap.get(pr);
+          missing.push(pc ? pc.name : pr);
+        }
+      }else if(pr && pr.type === "mention"){
+        if(!mentionOk()) missing.push("Seleccionar mención (Imagenología u Oftalmología)");
+      }else if(pr && pr.type === "uptoSem"){
+        if(!semAllApproved(pr.value, courses)){
+          missing.push(`Aprobar todos los ramos hasta el semestre ${pr.value}`);
+        }
+      }
+    });
+
+    return missing;
+  }
+
+  function isLocked(course, courses, idMap){
+    if(isApproved(course.id)) return false; // si está aprobado, no lo bloqueamos
+    const missing = missingPrereqs(course, courses, idMap);
+    return missing.length > 0;
+  }
+
+  function courseTooltipText(course, courses, idMap){
+    const missing = missingPrereqs(course, courses, idMap);
+    if(missing.length === 0) return "";
+    return `Te falta: <b>${missing.join("</b>, <b>")}</b>`;
+  }
+
+  // --------- Render ----------
+  function render(){
+    mentionSelect.value = state.mention;
+
+    const courses = allCourses();
+    const idMap = byIdMap(courses);
+
+    // columnas 1..10 siempre (así se ve “ordenado” aunque sin mención aún)
+    const semCount = 10;
+    grid.innerHTML = "";
+
+    for(let sem=1; sem<=semCount; sem++){
+      const col = document.createElement("section");
+      col.className = "col";
+
+      const title = document.createElement("h2");
+      title.innerHTML = `Semestre ${sem} <span class="semTag">${sem <= 4 ? "Ciclo común" : "3°+ año"}</span>`;
+      col.appendChild(title);
+
+      const semCourses = courses.filter(c => c.sem === sem);
+
+      if(semCourses.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "hint";
+        empty.style.marginTop = "10px";
+        empty.textContent = (sem <= 4)
+          ? "—"
+          : (state.mention === "none" ? "Selecciona una mención para ver 3° a 5° año." : "—");
+        col.appendChild(empty);
+      }else{
+        semCourses.forEach(course => {
+          const card = document.createElement("div");
+          card.className = "course";
+
+          const approved = isApproved(course.id);
+          if(approved) card.classList.add("approved");
+
+          const locked = isLocked(course, courses, idMap);
+          if(locked) card.classList.add("locked");
+
+          const name = document.createElement("p");
+          name.className = "name";
+          name.textContent = course.name;
+
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          (course.tags || []).slice(0,3).forEach(t => {
+            const pill = document.createElement("span");
+            pill.className = "pill";
+            pill.textContent = t;
+            meta.appendChild(pill);
+          });
+
+          const check = document.createElement("div");
+          check.className = "check";
+          check.textContent = approved ? "✓" : (locked ? "🔒" : "○");
+
+          card.appendChild(name);
+          card.appendChild(meta);
+          card.appendChild(check);
+
+          // click: alterna aprobado si NO está bloqueado
+          card.addEventListener("click", () => {
+            if(isLocked(course, courses, idMap)){
+              // si está bloqueado, no hacemos nada (el tooltip ya explica)
+              return;
+            }
+            state.approved[course.id] = !isApproved(course.id);
+            if(!state.approved[course.id]) delete state.approved[course.id];
+            saveState();
+            render();
+          });
+
+          // tooltip
+          const tip = courseTooltipText(course, courses, idMap);
+          if(tip){
+            card.addEventListener("mousemove", (ev) => {
+              tooltip.style.left = ev.clientX + "px";
+              tooltip.style.top = ev.clientY + "px";
+            });
+            card.addEventListener("mouseenter", (ev) => {
+              tooltip.innerHTML = tip;
+              tooltip.style.display = "block";
+              tooltip.style.left = ev.clientX + "px";
+              tooltip.style.top = ev.clientY + "px";
+            });
+            card.addEventListener("mouseleave", () => {
+              tooltip.style.display = "none";
+            });
+          }
+
+          col.appendChild(card);
+        });
+      }
+
+      grid.appendChild(col);
+    }
+
+    // Progreso
+    const total = courses.length;
+    const done = courses.filter(c => isApproved(c.id)).length;
+    const pct = total ? Math.round((done/total)*100) : 0;
+    progressText.textContent = `Aprobados: ${done} / ${total} (${pct}%)`;
+  }
+
+  // --------- Eventos ----------
+  mentionSelect.addEventListener("change", () => {
+    state.mention = mentionSelect.value;
+    saveState();
+    render();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    // reinicio total
+    state = structuredClone(defaultState);
+    saveState();
+    render();
+  });
+
+  // iniciar
+  render();
+})();
+</script>
+</body>
+</html>
